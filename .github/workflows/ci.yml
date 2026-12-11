@@ -45,7 +45,7 @@ jobs:
           docker build backend
           --tag "$REGISTRY/conduit-api:$GITHUB_SHA"
           --build-arg APP_REVISION="$GITHUB_SHA"
-          --label org.opencontainers.image.source="https://github.com"
+          --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY"
       - name: Build the frontend image
         run: >
           docker build frontend
@@ -57,23 +57,24 @@ jobs:
           docker push "$REGISTRY/conduit-web:$GITHUB_SHA"
   
   deploy:
-    needs: [unit-tests, secret-scan]
-    # Paused while the server moves to containers (Lesson 7). Lesson 8 turns it back on.
-    if: false
+    needs: [build-images]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: conduit-production
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install Ansible
-        run: |
-          pip install ansible-core
-          ansible-galaxy collection install community.postgresql
+        run: pip install ansible-core
       - name: Give the robot its key
         run: |
           mkdir -p ~/.ssh
-          echo "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          test -n "$DEPLOY_SSH_KEY" || { echo "Missing deploy SSH key"; exit 1; }
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
         env:
           DEPLOY_SSH_KEY: ${{ secrets.KIKIKIKI }}
