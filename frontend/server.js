@@ -11,6 +11,7 @@ const app = express();
 
 app.use(compression());
 app.disable("x-powered-by");
+app.get("/healthz", (_req, res) => res.sendStatus(204));
 // Caddy connects from localhost or Docker's private network.
 app.set("trust proxy", "loopback, uniquelocal");
 
