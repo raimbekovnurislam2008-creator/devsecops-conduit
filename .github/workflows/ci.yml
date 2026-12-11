@@ -27,7 +27,6 @@ jobs:
   
   build-images:
     needs: [unit-tests, secret-scan]
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -37,6 +36,7 @@ jobs:
       - name: Name the images
         run: echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
       - name: Log in to the registry
+        if: github.event_name == 'push'
         run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -50,8 +50,29 @@ jobs:
         run: >
           docker build frontend
           --tag "$REGISTRY/conduit-web:$GITHUB_SHA"
-          --label org.opencontainers.image.source="https://github.com"
+          --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY"
+      - name: Smoke test the production frontend
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f conduit-web-smoke >/dev/null 2>&1 || true' EXIT
+          docker run -d --name conduit-web-smoke \
+            -e PORT=3000 \
+            -e SESSION_SECRET="$(openssl rand -hex 32)" \
+            -e REACT_PUBLIC_API_ENDPOINT=http://127.0.0.1:8000/api \
+            "$REGISTRY/conduit-web:$GITHUB_SHA"
+          for i in $(seq 1 30); do
+            if [ "$(docker inspect -f '{{.State.Health.Status}}' conduit-web-smoke)" = healthy ]; then
+              exit 0
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' conduit-web-smoke)" != true ]; then
+              break
+            fi
+            sleep 2
+          done
+          docker logs conduit-web-smoke
+          exit 1
       - name: Deliver both images
+        if: github.event_name == 'push'
         run: |
           docker push "$REGISTRY/conduit-api:$GITHUB_SHA"
           docker push "$REGISTRY/conduit-web:$GITHUB_SHA"
