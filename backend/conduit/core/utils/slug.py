@@ -13,7 +13,7 @@ def make_slug_from_title(title: str) -> str:
     """
     slug = slugify(text=title, max_length=32, lowercase=True)
     unique_code = token_urlsafe(6)
-    return f"{slug}-{unique_code.lower()}"
+    return f"{slug}-{unique_code.lower()}" if slug else unique_code.lower()
 
 
 def make_slug_from_title_and_code(title: str, code: str) -> str:
@@ -25,7 +25,7 @@ def make_slug_from_title_and_code(title: str, code: str) -> str:
         "hello-world-123456"
     """
     slug = slugify(text=title, max_length=32, lowercase=True)
-    return f"{slug}-{code}"
+    return f"{slug}-{code}" if slug else code
 
 
 def get_slug_unique_part(slug: str) -> str:

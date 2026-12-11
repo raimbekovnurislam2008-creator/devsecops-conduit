@@ -16,8 +16,16 @@ stable version all year. Slides and reading: <https://devsecops-fieldbook.vercel
 | 05 | [Automation: from typed commands to a script, then to Ansible](lessons/05.md) |
 | 06 | [Continuous delivery: a robot releases every green commit](lessons/06.md) |
 | 07 | [Docker: build the application once, run the same box everywhere](lessons/07.md) |
+| 08 | [Compose: the whole application in one file, released by the robot](lessons/08.md) |
+| 09 | [Kubernetes: describe it once, the cluster keeps it that way](lessons/09.md) |
+| Midterm | [Test (Option A)](https://github.com/dastanko/devsecops-conduit/blob/main/lessons/midterm/test.pdf) · [Ship a change (Option B)](lessons/midterm/extra-lab.md) |
 
 ## Sources
 
 - Backend: [`borys25ol/fastapi-realworld-backend`](https://github.com/borys25ol/fastapi-realworld-backend) at `55111c6b335455734c139a2245d98be8288be528`. The upstream snapshot had no licence file; see [`backend/NOTICE.md`](backend/NOTICE.md).
 - Frontend: [`cjfff/realworld-remix`](https://github.com/cjfff/realworld-remix) at `59cf71947386f4ffac13f95b5f0ef47237e36c4a`, MIT licensed; see [`frontend/LICENSE`](frontend/LICENSE).
+
+## Local and server deployment
+
+- [Compose migration and release](deploy/MIGRATION.md)
+- [Kubernetes local setup](k8s/README.md)
